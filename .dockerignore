@@ -1,0 +1,5 @@
+venv            <- your packages folder (the big one)
+.venv           <- same thing, in case it's named this way
+__pycache__     <- temporary Python cache folders
+*.pyc           <- temporary compiled Python files
+.git            <- git history, if you have it

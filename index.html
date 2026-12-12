@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Food Guesser 101</title>
+<style>
+  body { background: #008080; font-family: "Times New Roman", serif; margin: 0; padding: 20px; }
+  .win { background: #c0c0c0; width: 340px; margin: 30px auto;
+         border: 2px solid; border-color: #fff #404040 #404040 #fff; }
+  .title { background: #000080; color: #fff; font-weight: bold; padding: 3px 6px; font-size: 14px; }
+  .body { padding: 14px; font-size: 16px; }
+  .box { background: #fff; border: 2px solid; border-color: #404040 #fff #fff #404040;
+         padding: 8px; margin: 10px 0; min-height: 40px; text-align: center; }
+  img { max-width: 100%; max-height: 220px; }
+  button { background: #c0c0c0; font-family: inherit; font-size: 16px; padding: 4px 14px;
+           border: 2px solid; border-color: #fff #404040 #404040 #fff; cursor: pointer; }
+  button:active { border-color: #404040 #fff #fff #404040; }
+  .small { font-size: 12px; margin-top: 8px; }
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="title">Food Guesser 101</div>
+  <div class="body">
+    Pick a food photo:<br><br>
+    <input type="file" id="f" accept="image/*"><br>
+    <div class="box" id="pic">(no picture)</div>
+    <button id="go">Guess!</button>
+    <div class="box" id="out">...</div>
+    <div class="small" id="acc"></div>
+  </div>
+</div>
+<script>
+  var f = document.getElementById("f"), pic = document.getElementById("pic"),
+      out = document.getElementById("out"), acc = document.getElementById("acc");
+
+  f.onchange = function () {
+    if (!f.files[0]) return;
+    pic.innerHTML = "";
+    var im = document.createElement("img");
+    im.src = URL.createObjectURL(f.files[0]);
+    pic.appendChild(im);
+    out.textContent = "...";
+  };
+
+  document.getElementById("go").onclick = function () {
+    if (!f.files[0]) { out.textContent = "Pick a picture first!"; return; }
+    out.textContent = "Thinking...";
+    var fd = new FormData();
+    fd.append("image", f.files[0]);
+    fetch("/predict", { method: "POST", body: fd })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.error) { out.textContent = d.error; return; }
+        out.textContent = d.label.replace(/_/g, " ") + " (" + Math.round(d.confidence * 100) + "% sure)";
+      })
+      .catch(function () { out.textContent = "Something broke."; });
+  };
+
+  fetch("/accuracy").then(function (r) { return r.json(); }).then(function (d) {
+    acc.textContent = "Model " + d.model_version + " - accuracy " + (d.accuracy * 100).toFixed(1) + "%";
+  });
+</script>
+</body>
+</html>

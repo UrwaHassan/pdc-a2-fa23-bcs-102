@@ -1,0 +1,7 @@
+{
+  "epoch_seconds_1gpu": 114.1634886264801,
+  "epoch_seconds_2gpu": 60.131072759628296,
+  "speedup": 1.8985772810480923,
+  "batch_per_gpu": 128,
+  "train_resolution": 160
+}

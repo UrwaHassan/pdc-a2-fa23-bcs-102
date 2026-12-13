@@ -6,7 +6,7 @@ from PIL import Image, UnidentifiedImageError
 from torchvision import models
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-STORE, CROP = 176, 160   # must match training
+STORE, CROP = 256, 224   # must match training (kaggle/train.py)
 
 # ---- load everything ONCE at startup ----
 classes = json.load(open(os.path.join(BASE, "classes.json")))
@@ -14,7 +14,7 @@ metrics = json.load(open(os.path.join(BASE, "metrics.json")))
 
 model = models.resnet50(weights=None)   # same shape as training, no download needed
 model.fc = nn.Linear(model.fc.in_features, 101)
-model.load_state_dict(torch.load(os.path.join(BASE, "model.pth"), map_location="cpu"))
+model.load_state_dict(torch.load(os.path.join(BASE, "model.pt"), map_location="cpu"))
 model.eval()
 
 MEAN = torch.tensor([0.485, 0.456, 0.406]).view(1, 3, 1, 1) * 255

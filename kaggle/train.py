@@ -11,7 +11,7 @@ import os, sys, json, time, csv, random, subprocess
 from pathlib import Path
 
 # ----------------------------- settings -----------------------------
-SMOKE = False           # True = tiny quick test of the whole script (do NOT use its model)
+SMOKE = False                  # True = tiny quick test of the whole script (do NOT use its model)
 STUDENT_ID = "FA23-BCS-102"
 SEED = 1202834857              # from config/fa23-bcs-102.json
 TRAIN_FRAC, TEST_FRAC = 0.70, 0.20
@@ -340,7 +340,8 @@ def main():
                    "gpus": old["gpus"], "train_minutes": old["train_minutes"], "student_id": STUDENT_ID}
     json.dump(metrics, open(WORK / "metrics.json", "w"), indent=2)
     json.dump({"mode": "retrain" if retrain else "first", "training_minutes": round(minutes, 2),
-               "script_minutes": round((time.time() - T0) / 60, 2), "smoke": SMOKE},
+               "script_minutes": round((time.time() - T0) / 60, 2), "smoke": SMOKE,
+               "finished_at": time.time()},
               open(WORK / "run_info.json", "w"), indent=2)
     print("METRICS:", json.dumps(metrics), flush=True)
     print(f"total script time: {(time.time() - T0) / 60:.1f} min", flush=True)
